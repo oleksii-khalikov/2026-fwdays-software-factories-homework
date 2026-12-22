@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -24,6 +25,7 @@ import static org.awaitility.Awaitility.await;
  * Запуск: зібрати образ {@code software-factory/java:21} і встановити FACTORY_E2E=true.
  */
 @SpringBootTest
+@DirtiesContext // закриває SQLite до видалення @TempDir: Windows не видаляє відкриті файли
 @EnabledIfEnvironmentVariable(named = "FACTORY_E2E", matches = "true")
 class FactoryEndToEndTest {
 
