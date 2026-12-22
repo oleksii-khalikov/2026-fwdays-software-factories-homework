@@ -34,6 +34,8 @@ docker build -t software-factory/java:21 docker
 mvn spring-boot:run
 ```
 
+Команда однакова для PowerShell, cmd, Git Bash і Linux. У Windows фабрика сама перемикає консоль на UTF-8, щоб кирилиця в логах читалася.
+
 В IntelliJ IDEA запускайте `FactoryApplication`, а Working directory вкажіть на цю теку.
 
 Проєкти, ліміти й дозволені автори налаштовуються в `src/main/resources/application.yml`.
