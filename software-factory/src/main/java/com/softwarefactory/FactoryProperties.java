@@ -38,9 +38,13 @@ public record FactoryProperties(
     public record Intake(@NotBlank String repository, @NotEmpty List<String> allowedAuthors) {
     }
 
-    /** @param dockerArgs додаткові аргументи {@code docker create}, наприклад {@code --runtime=sysbox-runc} */
+    /**
+     * @param containerPrefix початок імен контейнерів, має бути свій у кожної фабрики на одному Docker
+     * @param dockerArgs      додаткові аргументи {@code docker create}, наприклад {@code --runtime=sysbox-runc}
+     */
     public record Agent(@NotBlank String claudeToken, @NotNull Duration timeout, @NotBlank String memory,
-                        @NotBlank String cpus, @DefaultValue List<String> dockerArgs) {
+                        @NotBlank String cpus, @NotBlank String containerPrefix,
+                        @DefaultValue List<String> dockerArgs) {
         @Override
         public String toString() {
             return "Agent[timeout=%s, memory=%s, cpus=%s]".formatted(timeout, memory, cpus);

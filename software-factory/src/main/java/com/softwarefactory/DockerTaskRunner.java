@@ -155,11 +155,11 @@ public class DockerTaskRunner implements TaskRunner {
         }
     }
 
-    private static String container(long taskId) {
-        return "software-factory-task-" + taskId;
+    private String container(long taskId) {
+        return agent.containerPrefix() + taskId;
     }
 
-    private static String verifier(long taskId) {
+    private String verifier(long taskId) {
         return container(taskId) + "-verify";
     }
 }

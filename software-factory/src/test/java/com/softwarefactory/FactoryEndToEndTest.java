@@ -31,6 +31,8 @@ class FactoryEndToEndTest {
 
     private static final CommandRunner COMMANDS = new CommandRunner();
     private static final String TOKEN = "test-claude-token";
+    /** Не збігається з іменами робочої фабрики, тож тести не чіпають її контейнерів. */
+    private static final String CONTAINER_PREFIX = "software-factory-test-" + ProcessHandle.current().pid() + "-";
 
     @TempDir
     static Path directory;
@@ -63,14 +65,19 @@ class FactoryEndToEndTest {
         registry.add("factory.agent.claude-token", () -> TOKEN);
         registry.add("factory.agent.memory", () -> "1g");
         registry.add("factory.agent.cpus", () -> "1");
+        registry.add("factory.agent.container-prefix", () -> CONTAINER_PREFIX);
         registry.add("factory.projects.java-dummy.repository", () -> "me/demo");
         registry.add("factory.projects.java-dummy.image", () -> "software-factory/test-agent");
         registry.add("factory.projects.java-dummy.verify-command", () -> "grep fixed result.txt /tmp/override 2>/dev/null || grep fixed result.txt");
     }
 
     @AfterAll
-    static void stop() {
+    static void stop() throws InterruptedException {
         gitHub.stop();
+        // Контейнери невдалих завдань фабрика лишає навмисно, тут вони вже не потрібні.
+        for (String container : containers("").lines().toList()) {
+            command("docker", "rm", "--force", "--volumes", container);
+        }
     }
 
     @Test
@@ -87,11 +94,22 @@ class FactoryEndToEndTest {
                 .contains(command("git", "--git-dir", origin().toString(), "rev-parse", branch));
         assertThat(gitHub.labels(issue)).containsExactly("bug", "factory:done");
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> {
-            assertThat(containers(issue)).isEmpty();
+            assertThat(containers(taskId(issue) + "(-verify)?$")).isEmpty();
             try (var remaining = Files.list(directory.resolve("work"))) {
                 assertThat(remaining.map(path -> path.getFileName().toString())).doesNotContain("task-" + taskId(issue));
             }
         });
+    }
+
+    @Test
+    void leftoverContainerWithSameNameDoesNotBlockTask() throws Exception {
+        long nextId = jdbc.sql("SELECT coalesce(max(id), 0) + 1 FROM task").query(Long.class).single();
+        command("docker", "create", "--name", CONTAINER_PREFIX + nextId, "software-factory/test-agent");
+
+        int issue = gitHub.createIssue("me", "Виправ result.txt");
+
+        awaitLabel(issue, "factory:done");
+        assertThat(taskId(issue)).isEqualTo(nextId);
     }
 
     @Test
@@ -147,8 +165,8 @@ class FactoryEndToEndTest {
         return jdbc.sql("SELECT id FROM task WHERE issue_number = ?").param(issue).query(Long.class).single();
     }
 
-    private String containers(int issue) throws InterruptedException {
-        return command("docker", "ps", "--all", "--quiet", "--filter", "name=^software-factory-task-" + taskId(issue) + "(-verify)?$");
+    private static String containers(String nameSuffix) throws InterruptedException {
+        return command("docker", "ps", "--all", "--quiet", "--filter", "name=^" + CONTAINER_PREFIX + nameSuffix);
     }
 
     private void assertNothingPublished(int issue, String reason) throws InterruptedException {
