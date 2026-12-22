@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: software-factory
+  main:
+    keep-alive: true
+  config:
+    import: optional:file:./secrets.properties
+  datasource:
+    url: jdbc:sqlite:./data/factory.db?journal_mode=WAL&busy_timeout=5000
+    hikari:
+      maximum-pool-size: 1 # SQLite дозволяє лише одного записувача
+  sql:
+    init:
+      mode: always
+
+factory:
+  work-dir: ./work
+  poll-interval: 30s
+  max-parallel: 1
+  failed-retention: 48h
+  usage-limit-pause: 1h
+  github:
+    api-url: https://api.github.com
+    git-url: https://github.com
+  intake:
+    # Репозиторій, в Issues якого ви створюєте завдання.
+    repository: oleksii-khalikov/2026-fwdays-software-factories-homework
+    # Завдання від інших авторів ігноруються: текст issue стає інструкцією для агента.
+    allowed-authors: [oleksii-khalikov]
+  agent:
+    timeout: 45m
+    memory: 8g
+    cpus: 3
+  projects:
+    java-dummy:
+      repository: oleksii-khalikov/java-dummy-project
+      image: software-factory/java:21
+      verify-command: mvn -B -ntp verify
+
+logging:
+  charset:
+    console: UTF-8
