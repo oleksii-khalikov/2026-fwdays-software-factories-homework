@@ -31,10 +31,10 @@
 ```powershell
 Copy-Item secrets.properties.example secrets.properties   # впишіть обидва токени
 docker build -t software-factory/java:21 docker
-.\run.cmd
+mvn spring-boot:run
 ```
 
-`run.cmd` вмикає в консолі UTF-8 (`chcp 65001`) і запускає `mvn spring-boot:run`. Без цього кирилиця в логах нечитабельна: українська Windows типово використовує кодову сторінку 866, у якій немає літер «і» та «ґ». У Git Bash запускайте `./run.cmd`.
+Команда однакова для PowerShell, cmd, Git Bash і Linux. У Windows фабрика сама перемикає консоль на UTF-8, щоб кирилиця в логах читалася.
 
 В IntelliJ IDEA запускайте `FactoryApplication`, а Working directory вкажіть на цю теку.
 
