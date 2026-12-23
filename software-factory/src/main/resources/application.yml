@@ -1,6 +1,9 @@
 spring:
   application:
     name: software-factory
+  profiles:
+    # web: issues створюються на сайті GitHub. tui: ще й у терміналі, з якого запущено фабрику.
+    default: web
   main:
     keep-alive: true
   config:
@@ -41,3 +44,29 @@ factory:
 logging:
   charset:
     console: UTF-8
+
+---
+# Поза профілем tui Spring Shell вимкнено: інакше він відкрив би в консолі власний командний рядок.
+spring:
+  config:
+    activate:
+      on-profile: "!tui"
+  autoconfigure:
+    exclude: org.springframework.shell.core.autoconfigure.SpringShellAutoConfiguration
+
+---
+spring:
+  config:
+    activate:
+      on-profile: tui
+  shell:
+    history:
+      enabled: false
+    context:
+      close: true # вихід з інтерфейсу зупиняє фабрику
+logging:
+  file:
+    name: ./data/factory.log # на екрані лише останні записи й без stack trace
+  level:
+    # Перемальовування під час виходу з інтерфейсу дає тут хибні попередження.
+    org.springframework.shell.jline.tui: error

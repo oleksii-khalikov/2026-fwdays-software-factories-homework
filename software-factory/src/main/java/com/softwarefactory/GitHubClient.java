@@ -41,6 +41,13 @@ public class GitHubClient {
         return http.get().uri("/repos/" + repository + "/issues/{number}", number).retrieve().body(Issue.class);
     }
 
+    public Issue createIssue(String repository, String title, String body, List<String> labels) {
+        return http.post().uri("/repos/" + repository + "/issues")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("title", title, "body", body, "labels", labels))
+                .retrieve().body(Issue.class);
+    }
+
     public void replaceLabels(String repository, int number, Set<String> labels) {
         http.put().uri("/repos/" + repository + "/issues/{number}/labels", number)
                 .contentType(MediaType.APPLICATION_JSON)

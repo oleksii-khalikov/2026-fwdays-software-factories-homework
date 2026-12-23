@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <spring-shell.version>4.0.4</spring-shell.version>
         <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
     </properties>
 
@@ -32,6 +33,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- jni, а не ffm: варіант ffm потребує новішої Java, ніж 21 -->
+        <dependency>
+            <groupId>org.springframework.shell</groupId>
+            <artifactId>spring-shell-starter-jni</artifactId>
+            <version>${spring-shell.version}</version>
         </dependency>
         <dependency>
             <groupId>org.xerial</groupId>

@@ -38,15 +38,23 @@ class FakeGitHub {
     }
 
     synchronized int createIssue(String author, String body) {
+        return addIssue(author, "Завдання " + (issues.size() + 1), body, List.of("factory", "bug"));
+    }
+
+    private int addIssue(String author, String title, String body, List<String> labels) {
         int number = issues.size() + 1;
         Map<String, Object> issue = new LinkedHashMap<>();
         issue.put("number", number);
-        issue.put("title", "Завдання " + number);
+        issue.put("title", title);
         issue.put("body", body);
         issue.put("user", Map.of("login", author));
-        issue.put("labels", List.of(Map.of("name", "factory"), Map.of("name", "bug")));
+        issue.put("labels", labels.stream().map(label -> Map.of("name", label)).toList());
         issues.put(number, issue);
         return number;
+    }
+
+    synchronized Map<String, Object> issue(int number) {
+        return Map.copyOf(issues.get(number));
     }
 
     synchronized List<String> labels(int number) {
@@ -76,6 +84,10 @@ class FakeGitHub {
             pullRequest.put("html_url", "https://github.example/pull/" + pullRequest.get("number"));
             pullRequests.add(pullRequest);
             response = pullRequest;
+        } else if (path.length == 5 && !read) {
+            List<String> labels = new ArrayList<>();
+            body.path("labels").forEach(label -> labels.add(label.asString()));
+            response = issues.get(addIssue("me", body.path("title").asString(), body.path("body").asString(), labels));
         } else if (path.length == 5) {
             response = issues.entrySet().stream().filter(issue -> labels(issue.getKey()).contains("factory"))
                     .map(Map.Entry::getValue).toList();
