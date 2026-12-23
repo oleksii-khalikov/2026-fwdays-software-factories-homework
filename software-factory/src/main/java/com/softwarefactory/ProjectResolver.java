@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 @Component
 public class ProjectResolver {
 
-    private static final String LABEL_PREFIX = "project:";
+    public static final String LABEL_PREFIX = "project:";
 
     private final Map<String, Project> projects;
 
